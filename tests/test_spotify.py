@@ -281,6 +281,26 @@ async def test_transfer_playback(
     )
 
 
+@pytest.mark.parametrize("play", [True, False])
+async def test_transfer_playback_with_play(
+    authenticated_client: SpotifyClient,
+    responses: aiointercept,
+    play: bool,  # noqa: FBT001
+) -> None:
+    """Test transferring playback and setting whether it should play."""
+    responses.put(
+        f"{SPOTIFY_URL}/v1/me/player", status=200, body="3o0RYoo5iOMKSmEbunsbvW"
+    )
+    await authenticated_client.transfer_playback("test", play=play)
+    responses.assert_called_once_with(
+        f"{SPOTIFY_URL}/v1/me/player",
+        METH_PUT,
+        headers=HEADERS,
+        json={"device_ids": ["test"], "play": play},
+        params=None,
+    )
+
+
 async def test_get_devices(
     snapshot: SnapshotAssertion,
     authenticated_client: SpotifyClient,
