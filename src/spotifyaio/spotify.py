@@ -235,7 +235,9 @@ class SpotifyClient:
     @catch_json_decode_error
     async def get_artist_albums(self, artist_id: str) -> list[SimplifiedAlbum]:
         """Get artist albums."""
-        params: dict[str, Any] = {"limit": 48}
+        # Spotify rejects a limit above 10 on this endpoint since the
+        # February 2026 Web API changes.
+        params: dict[str, Any] = {"limit": 10}
         identifier = artist_id.rsplit(":", maxsplit=1)[-1]
         response = await self._get(f"v1/artists/{identifier}/albums", params=params)
         return NewReleasesResponseInner.from_json(response).items
