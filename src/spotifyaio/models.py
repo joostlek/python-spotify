@@ -610,6 +610,12 @@ class ShowEpisodesResponse(DataClassORJSONMixin):
 
     items: list[SimplifiedEpisode]
 
+    @classmethod
+    def __pre_deserialize__(cls, d: dict[str, Any]) -> dict[str, Any]:
+        """Pre deserialize hook."""
+        items = [item for item in d["items"] if item is not None]
+        return {**d, "items": items}
+
 
 @dataclass
 class SavedEpisode(DataClassORJSONMixin):
@@ -669,6 +675,7 @@ class Show(SimplifiedShow):
     def __pre_deserialize__(cls, d: dict[str, Any]) -> dict[str, Any]:
         """Pre deserialize hook."""
         episodes = d.get("episodes", {}).pop("items", [])
+        episodes = [episode for episode in episodes if episode is not None]
         return {**d, "episodes": episodes}
 
 
