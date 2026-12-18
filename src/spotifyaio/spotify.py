@@ -342,9 +342,14 @@ class SpotifyClient:
             return None
         return PlaybackState.from_json(response)
 
-    async def transfer_playback(self, device_id: str) -> None:
+    async def transfer_playback(
+        self, device_id: str, *, play: bool | None = None
+    ) -> None:
         """Transfer playback."""
-        await self._put("v1/me/player", {"device_ids": [device_id]})
+        data: dict[str, Any] = {"device_ids": [device_id]}
+        if play is not None:
+            data["play"] = play
+        await self._put("v1/me/player", data)
 
     @catch_json_decode_error
     async def get_devices(self) -> list[Device]:
