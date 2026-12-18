@@ -1169,7 +1169,7 @@ async def test_get_artist_albums(
 ) -> None:
     """Test retrieving albums of an artist."""
     responses.get(
-        f"{SPOTIFY_URL}/v1/artists/0TnOYISbd1XYRBk9myaseg/albums?limit=48",
+        f"{SPOTIFY_URL}/v1/artists/0TnOYISbd1XYRBk9myaseg/albums?limit=10",
         status=200,
         body=load_fixture("artist_albums.json"),
     )
@@ -1179,7 +1179,7 @@ async def test_get_artist_albums(
         f"{SPOTIFY_URL}/v1/artists/0TnOYISbd1XYRBk9myaseg/albums",
         METH_GET,
         headers=HEADERS,
-        params={"limit": "48"},
+        params={"limit": "10"},
         json=None,
     )
 
