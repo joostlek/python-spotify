@@ -1266,6 +1266,40 @@ async def test_get_saved_audiobooks(
     )
 
 
+async def test_get_show_skips_unavailable_episodes(
+    responses: aiointercept,
+    authenticated_client: SpotifyClient,
+) -> None:
+    """Test show episodes that are no longer available are skipped."""
+    show = json.loads(load_fixture("show.json"))
+    episodes = show["episodes"]["items"]
+    show["episodes"]["items"] = [None, *episodes]
+    responses.get(
+        f"{SPOTIFY_URL}/v1/shows/1Y9ExMgMxoBVrgrfU7u0nD",
+        status=200,
+        body=json.dumps(show),
+    )
+    response = await authenticated_client.get_show("1Y9ExMgMxoBVrgrfU7u0nD")
+    assert len(response.episodes) == len(episodes)
+
+
+async def test_get_show_episodes_skips_unavailable_episodes(
+    responses: aiointercept,
+    authenticated_client: SpotifyClient,
+) -> None:
+    """Test episodes of a show that are no longer available are skipped."""
+    show_episodes = json.loads(load_fixture("show_episodes.json"))
+    episodes = show_episodes["items"]
+    show_episodes["items"] = [None, *episodes]
+    responses.get(
+        f"{SPOTIFY_URL}/v1/shows/0e30iIgSffe6xJhFKe35Db/episodes?limit=48",
+        status=200,
+        body=json.dumps(show_episodes),
+    )
+    response = await authenticated_client.get_show_episodes("0e30iIgSffe6xJhFKe35Db")
+    assert len(response) == len(episodes)
+
+
 async def test_get_show_episodes(
     responses: aiointercept,
     snapshot: SnapshotAssertion,
