@@ -362,6 +362,7 @@ class CurrentPlaying(DataClassORJSONMixin):
     @classmethod
     def __pre_deserialize__(cls, d: dict[str, Any]) -> dict[str, Any]:
         """Pre deserialize hook."""
+        d = {"context": None, **d}
         if (item := d.get("item")) is not None and item.get("is_local"):
             return {**d, "item": None}
         return d

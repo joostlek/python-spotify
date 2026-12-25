@@ -195,6 +195,40 @@ async def test_get_no_playback_state(
     )
 
 
+async def test_get_playback_state_without_context(
+    responses: aiointercept,
+    authenticated_client: SpotifyClient,
+) -> None:
+    """Test retrieving playback state when the API omits context."""
+    body = json.loads(load_fixture("playback_1.json"))
+    body.pop("context", None)
+    responses.get(
+        f"{SPOTIFY_URL}/v1/me/player?additional_types=track,episode",
+        status=200,
+        body=json.dumps(body),
+    )
+    response = await authenticated_client.get_playback()
+    assert response is not None
+    assert response.context is None
+
+
+async def test_get_current_playing_without_context(
+    responses: aiointercept,
+    authenticated_client: SpotifyClient,
+) -> None:
+    """Test retrieving current playing when the API omits context."""
+    body = json.loads(load_fixture("current_playing_track.json"))
+    body.pop("context", None)
+    responses.get(
+        f"{SPOTIFY_URL}/v1/me/player/currently-playing",
+        status=200,
+        body=json.dumps(body),
+    )
+    response = await authenticated_client.get_current_playing()
+    assert response is not None
+    assert response.context is None
+
+
 async def test_user_has_no_access_to_webapi(
     authenticated_client: SpotifyClient,
     responses: aiointercept,
